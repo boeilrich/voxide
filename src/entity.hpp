@@ -1,14 +1,16 @@
 #pragma once
 
 #include <atomic>
+#include <cstdint>
 
 #include <glm/glm.hpp>
 
 class Entity
 {
   protected:
-    static inline std::atomic<std::uint64_t> m_id_counter{0};
-    std::uint64_t entity_id = m_id_counter.fetch_add(1, std::memory_order_relaxed);
+    static inline std::atomic<std::uint64_t> entity_id_counter_{0};
+
+    std::uint64_t entity_id_ = entity_id_counter_.fetch_add(1, std::memory_order_relaxed);
 
     glm::vec3 position_ = {0.0F, 0.0F, 0.0F};
     float yaw_ = 0.0, pitch_ = 0.0;
@@ -22,7 +24,7 @@ class Entity
     auto operator=(const Entity&) -> Entity& = default;
     auto operator=(Entity&&) -> Entity& = delete;
 
-    virtual void tick(float delta_time) = 0;
+    virtual void tick(double delta_time) = 0;
 
     [[nodiscard]] auto getID() const noexcept -> std::uint64_t;
 

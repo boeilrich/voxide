@@ -96,17 +96,17 @@ class ChunkMesh
 
     GLsizei index_count_ = 0;
 
-    ChunkCoord position_{};
+    ChunkPosition position_{};
 
     [[nodiscard]] auto packVertexData(VertexData data) const noexcept -> std::uint32_t;
 
-    auto getBlock(const Chunk& chunk, const std::array<Chunk*, 26>& neighbors, WorldCoord coord) -> Block;
+    auto getBlock(const Chunk& chunk, const std::array<Chunk*, 26>& neighbors, WorldPosition coord) -> Block;
 
     auto generateAOValues(const Chunk& chunk, const std::array<Chunk*, 26>& neighbors, Direction direction,
-                          WorldCoord coord) -> std::array<std::uint8_t, 4>;
+                          WorldPosition coord) -> std::array<std::uint8_t, 4>;
 
   public:
-    ChunkMesh(ChunkCoord position);
+    ChunkMesh(ChunkPosition position);
     ~ChunkMesh();
 
     // disable copying
@@ -117,7 +117,7 @@ class ChunkMesh
     ChunkMesh(ChunkMesh&&) noexcept;
     auto operator=(ChunkMesh&&) noexcept -> ChunkMesh&;
 
-    [[nodiscard]] auto getPosition() const noexcept -> ChunkCoord;
+    [[nodiscard]] auto getPosition() const noexcept -> ChunkPosition;
 
     void generate(const Chunk& chunk, const World& world);
     void render() const noexcept;

@@ -2,43 +2,32 @@
 
 #include <glm/glm.hpp>
 
-constexpr glm::vec3 WORLD_UP = {0.0F, 1.0F, 0.0F};
-constexpr glm::vec3 DEFAULT_FRONT = {0.0F, 0.0F, -1.0F};
-constexpr glm::vec3 DEFAULT_RIGHT = {1.0F, 0.0F, 0.0F};
-
-constexpr float DEFAULT_YAW = -90.0F;
-constexpr float DEFAULT_PITCH = 0.0F;
-constexpr float DEFAULT_FOVY = 90.0F;
-constexpr float DEFAULT_ASPECT_RATIO = 16.0F / 9.0F;
-constexpr float DEFAULT_LOOK_SENSITIVITY = 0.1F;
-
-constexpr float NEAR_PLANE = 0.01F;
-constexpr float FAR_PLANE = 1000.0F;
+#include "constants.hpp"
 
 class Camera
 {
   private:
     glm::vec3 position_;
-    float yaw_ = DEFAULT_YAW;
-    float pitch_ = DEFAULT_PITCH;
+    float yaw_ = constants::YAW;
+    float pitch_ = constants::PITCH;
 
-    float fovy_ = DEFAULT_FOVY;
-    float aspect_ratio_ = DEFAULT_ASPECT_RATIO;
+    float fovy_ = constants::FOVY;
+    float aspect_ratio_ = constants::ASPECT_RATIO;
 
-    float look_sensitivity_ = DEFAULT_LOOK_SENSITIVITY;
+    float look_sensitivity_ = constants::LOOK_SENSITIVITY;
 
-    glm::vec3 up_ = WORLD_UP;
-    glm::vec3 front_ = DEFAULT_FRONT;
-    glm::vec3 right_ = DEFAULT_RIGHT;
+    glm::vec3 up_ = constants::WORLD_UP;
+    glm::vec3 front_ = constants::FRONT;
+    glm::vec3 right_ = constants::RIGHT;
 
     void updateDirectionVectors() noexcept;
 
   public:
-    explicit Camera(glm::vec3 position, glm::vec2 angles = {DEFAULT_YAW, DEFAULT_PITCH}, float fovy = DEFAULT_FOVY,
-                    float aspect_ratio = DEFAULT_ASPECT_RATIO) noexcept;
+    explicit Camera(glm::vec3 position, glm::vec2 angles = {constants::YAW, constants::PITCH},
+                    float fovy = constants::FOVY, float aspect_ratio = constants::ASPECT_RATIO) noexcept;
 
-    explicit Camera(glm::vec3 position, float yaw = DEFAULT_YAW, float pitch = DEFAULT_PITCH, float fovy = DEFAULT_FOVY,
-                    float aspect_ratio = DEFAULT_ASPECT_RATIO) noexcept;
+    explicit Camera(glm::vec3 position, float yaw = constants::YAW, float pitch = constants::PITCH,
+                    float fovy = constants::FOVY, float aspect_ratio = constants::ASPECT_RATIO) noexcept;
 
     Camera() = delete;
     ~Camera();

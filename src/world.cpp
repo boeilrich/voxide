@@ -27,7 +27,7 @@ void World::initializeNoiseGenerator()
     noise_generator_.SetSeed(seed_);
 }
 
-auto World::isChunkLoaded(ChunkCoord position) const noexcept -> bool
+auto World::isChunkLoaded(ChunkPosition position) const noexcept -> bool
 {
     std::uint64_t hash = Chunk::calculateHash(position);
     return loaded_chunks_.contains(hash);
@@ -43,9 +43,9 @@ void World::tick()
     }
 }
 
-[[nodiscard]] auto World::tryGetBlock(WorldCoord position) const noexcept -> std::optional<Block>
+[[nodiscard]] auto World::tryGetBlock(WorldPosition position) const noexcept -> std::optional<Block>
 {
-    ChunkCoord chunk_position = Coords::world_to_chunk(position);
+    ChunkPosition chunk_position = Coords::world_to_chunk(position);
     if (!isChunkLoaded(chunk_position)) {
         return std::nullopt;
     }
@@ -53,13 +53,13 @@ void World::tick()
     std::uint64_t hash = Chunk::calculateHash(Coords::world_to_chunk(position));
     const auto& chunk = loaded_chunks_.at(hash);
 
-    LocalCoord local_position = Coords::world_to_local(position);
+    ChunkLocalPosition local_position = Coords::world_to_local(position);
     return chunk->getBlockAt(local_position);
 }
 
-auto World::trySetBlock(WorldCoord position, Block block) noexcept -> bool
+auto World::trySetBlock(WorldPosition position, Block block) noexcept -> bool
 {
-    ChunkCoord chunk_position = Coords::world_to_chunk(position);
+    ChunkPosition chunk_position = Coords::world_to_chunk(position);
     if (!isChunkLoaded(chunk_position)) {
         return false;
     }
@@ -67,14 +67,14 @@ auto World::trySetBlock(WorldCoord position, Block block) noexcept -> bool
     std::uint64_t hash = Chunk::calculateHash(Coords::world_to_chunk(position));
     auto& chunk = loaded_chunks_.at(hash);
 
-    LocalCoord local_position = Coords::world_to_local(position);
+    ChunkLocalPosition local_position = Coords::world_to_local(position);
     chunk->setBlockAt(local_position, block);
 
     return true;
 }
 
 /* non owning pointer is being returned, should be discarded right after use */
-[[nodiscard]] auto World::tryGetChunk(ChunkCoord position) const -> Chunk*
+[[nodiscard]] auto World::tryGetChunk(ChunkPosition position) const -> Chunk*
 {
     if (!isChunkLoaded(position)) {
         return nullptr;
@@ -111,7 +111,7 @@ auto World::getEvents() -> std::queue<WorldEvent>&
     return events_;
 }
 
-auto World::generateChunk(ChunkCoord position) -> Chunk&
+auto World::generateChunk(ChunkPosition position) -> Chunk&
 {
     std::uint64_t hash = Chunk::calculateHash(position);
 
@@ -125,12 +125,12 @@ auto World::generateChunk(ChunkCoord position) -> Chunk&
 
             for (unsigned char ypos = 0; ypos < CHUNK_SIZE_Y; ypos++) {
                 if (ypos + (position.y * static_cast<int>(CHUNK_SIZE_Y)) < 32) {
-                    iterator->second->setBlockAt(LocalCoord(xpos, ypos, zpos), Block::WATER);
+                    iterator->second->setBlockAt(ChunkLocalPosition(xpos, ypos, zpos), Block::WATER);
                 }
                 if (ypos + (position.y * static_cast<int>(CHUNK_SIZE_Y)) < height - 1)
-                    iterator->second->setBlockAt(LocalCoord(xpos, ypos, zpos), Block::STONE);
+                    iterator->second->setBlockAt(ChunkLocalPosition(xpos, ypos, zpos), Block::STONE);
                 else if (ypos + (position.y * static_cast<int>(CHUNK_SIZE_Y)) < height)
-                    iterator->second->setBlockAt(LocalCoord(xpos, ypos, zpos), Block::GRASS);
+                    iterator->second->setBlockAt(ChunkLocalPosition(xpos, ypos, zpos), Block::GRASS);
             }
         }
     }
@@ -140,12 +140,12 @@ auto World::generateChunk(ChunkCoord position) -> Chunk&
     return *iterator->second;
 }
 
-void World::generateArea(ChunkCoord center, int x_radius, int y_radius, int z_radius)
+void World::generateArea(ChunkPosition center, int x_radius, int y_radius, int z_radius)
 {
     for (int xpos = -(x_radius / 2); xpos < (x_radius / 2); xpos++) {
         for (int zpos = -(z_radius / 2); zpos < (z_radius / 2); zpos++) {
             for (int ypos = -1; ypos < y_radius; ypos++) {
-                generateChunk(center + ChunkCoord(xpos, ypos, zpos));
+                generateChunk(center + ChunkPosition(xpos, ypos, zpos));
             }
         }
     }

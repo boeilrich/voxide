@@ -20,7 +20,7 @@ enum class WorldEventType : std::uint8_t {
 using WorldEvent = struct WorldEvent {
     WorldEventType type;
     std::uint64_t hash;
-    ChunkCoord position;
+    ChunkPosition position;
 };
 
 class World
@@ -34,7 +34,7 @@ class World
 
     std::unique_ptr<Player> local_player_;
 
-    [[nodiscard]] auto isChunkLoaded(ChunkCoord position) const noexcept -> bool;
+    [[nodiscard]] auto isChunkLoaded(ChunkPosition position) const noexcept -> bool;
     void initializeNoiseGenerator();
 
   public:
@@ -51,11 +51,11 @@ class World
 
     void tick();
 
-    [[nodiscard]] auto tryGetBlock(WorldCoord position) const noexcept -> std::optional<Block>;
+    [[nodiscard]] auto tryGetBlock(WorldPosition position) const noexcept -> std::optional<Block>;
 
-    auto trySetBlock(WorldCoord position, Block block) noexcept -> bool;
+    auto trySetBlock(WorldPosition position, Block block) noexcept -> bool;
 
-    [[nodiscard]] auto tryGetChunk(ChunkCoord position) const -> Chunk*;
+    [[nodiscard]] auto tryGetChunk(ChunkPosition position) const -> Chunk*;
 
     [[nodiscard]] auto getSeed() const noexcept -> int;
     void setSeed(int seed) noexcept;
@@ -64,6 +64,6 @@ class World
 
     auto getEvents() -> std::queue<WorldEvent>&;
 
-    auto generateChunk(ChunkCoord position) -> Chunk&;
-    void generateArea(ChunkCoord center, int x_radius, int y_radius, int z_radius);
+    auto generateChunk(ChunkPosition position) -> Chunk&;
+    void generateArea(ChunkPosition center, int x_radius, int y_radius, int z_radius);
 };

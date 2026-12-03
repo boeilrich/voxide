@@ -1,120 +1,155 @@
 #pragma once
 
 #include <cassert>
-#include <cmath>
 #include <cstdint>
+
 #include <glm/vec3.hpp>
 
-constexpr uint8_t CHUNK_SIZE_X = 32;
-constexpr uint8_t CHUNK_SIZE_Y = 32;
-constexpr uint8_t CHUNK_SIZE_Z = 32;
-constexpr uint32_t CHUNK_SIZE
-    = static_cast<std::uint32_t>(CHUNK_SIZE_X) * static_cast<std::uint32_t>(CHUNK_SIZE_Y) * static_cast<std::uint32_t>(CHUNK_SIZE_Z);
+#include "constants.hpp"
 
-struct LocalCoord
+class ChunkLocalPosition
 {
-    uint8_t x, y, z;
+  public:
+    [[nodiscard]] static auto from(int x, int y, int z) noexcept -> ChunkLocalPosition;
+    [[nodiscard]] static auto from_vec(glm::vec3 pos) noexcept -> ChunkLocalPosition;
+    [[nodiscard]] static auto from_index(std::uint16_t index) noexcept -> ChunkLocalPosition;
 
-    [[nodiscard]] static auto from(int xpos, int ypos, int zpos) noexcept -> LocalCoord
+    [[nodiscard]] auto x() const noexcept -> std::uint8_t
     {
-        assert(xpos >= 0 && xpos < CHUNK_SIZE_X && "LocalCoord x out of range");
-        assert(ypos >= 0 && ypos < CHUNK_SIZE_Y && "LocalCoord y out of range");
-        assert(zpos >= 0 && zpos < CHUNK_SIZE_Z && "LocalCoord z out of range");
-        return LocalCoord { .x = static_cast<uint8_t>(xpos), .y = static_cast<uint8_t>(ypos), .z = static_cast<uint8_t>(zpos) };
+        return x_;
+    }
+    [[nodiscard]] auto y() const noexcept -> std::uint8_t
+    {
+        return y_;
+    }
+    [[nodiscard]] auto z() const noexcept -> std::uint8_t
+    {
+        return z_;
     }
 
-    [[nodiscard]] static auto from_vec(glm::vec3 pos) noexcept -> LocalCoord
-    {
-        assert(pos.x >= 0 && pos.x < CHUNK_SIZE_X && "LocalCoord x out of range");
-        assert(pos.y >= 0 && pos.y < CHUNK_SIZE_Y && "LocalCoord y out of range");
-        assert(pos.z >= 0 && pos.z < CHUNK_SIZE_Z && "LocalCoord z out of range");
-        return LocalCoord { .x = static_cast<uint8_t>(pos.x), .y = static_cast<uint8_t>(pos.y), .z = static_cast<uint8_t>(pos.z) };
-    }
+    [[nodiscard]] auto to_index() const noexcept -> std::uint16_t;
 
-    [[nodiscard]] static auto from_index(std::uint16_t index) noexcept -> LocalCoord
-    {
-        std::uint16_t stride = CHUNK_SIZE_Y * CHUNK_SIZE_Z;
-        std::uint16_t remainder = index % stride;
+    [[nodiscard]] auto operator==(const ChunkLocalPosition&) const noexcept -> bool = default;
 
-        return LocalCoord {
-            .x = static_cast<std::uint8_t>(index / stride),
-            .y = static_cast<std::uint8_t>(remainder / CHUNK_SIZE_Z),
-            .z = static_cast<std::uint8_t>(remainder % CHUNK_SIZE_Z),
-        };
-    }
-
-    [[nodiscard]] auto to_index() const noexcept -> std::uint16_t
+  private:
+    ChunkLocalPosition(std::uint8_t x, std::uint8_t y, std::uint8_t z) noexcept : x_{x}, y_{y}, z_{z}
     {
-        std::uint16_t stride = CHUNK_SIZE_Y * CHUNK_SIZE_Z;
-        return static_cast<std::uint16_t>((this->x * stride) + (this->y * CHUNK_SIZE_Z) + this->z);
     }
-
-    [[nodiscard]] auto operator==(const LocalCoord& other) const noexcept -> bool
-    {
-        return this->x == other.x && this->y == other.y && this->z == other.z;
-    }
+    std::uint8_t x_, y_, z_;
 };
 
-struct ChunkCoord
+class ChunkPosition
 {
-    int32_t x, y, z;
+  public:
+    [[nodiscard]] static auto from(int x, int y, int z) noexcept -> ChunkPosition;
+    [[nodiscard]] static auto from_vec(glm::vec3 pos) noexcept -> ChunkPosition;
+    [[nodiscard]] static auto from_index(std::uint16_t index) noexcept -> ChunkPosition;
 
-    [[nodiscard]] auto operator+(const ChunkCoord& other) const noexcept -> ChunkCoord
+    [[nodiscard]] auto x() const noexcept -> std::int64_t
     {
-        return ChunkCoord { .x = this->x + other.x, .y = this->y + other.y, .z = this->z + other.z };
+        return x_;
+    }
+    [[nodiscard]] auto y() const noexcept -> std::int64_t
+    {
+        return y_;
+    }
+    [[nodiscard]] auto z() const noexcept -> std::int64_t
+    {
+        return z_;
     }
 
-    [[nodiscard]] auto operator-(const ChunkCoord& other) const noexcept -> ChunkCoord
-    {
-        return ChunkCoord { .x = this->x - other.x, .y = this->y - other.y, .z = this->z - other.z };
-    }
+    [[nodiscard]] auto operator==(const ChunkPosition&) const noexcept -> bool = default;
 
-    [[nodiscard]] auto operator==(const ChunkCoord& other) const noexcept -> bool
+  private:
+    ChunkPosition(std::int64_t x, std::int64_t y, std::int64_t z) noexcept : x_{x}, y_{y}, z_{z}
     {
-        return this->x == other.x && this->y == other.y && this->z == other.z;
     }
-
-    [[nodiscard]] auto operator!=(const ChunkCoord& other) const noexcept -> bool
-    {
-        return !(*this == other);
-    }
+    std::int64_t x_, y_, z_;
 };
 
-struct WorldCoord
+// struct ChunkPosition {
+//     int32_t x, y, z;
+//
+//     [[nodiscard]] auto operator+(const ChunkPosition& other) const noexcept -> ChunkPosition
+//     {
+//         return ChunkPosition{.x = this->x + other.x, .y = this->y + other.y, .z = this->z + other.z};
+//     }
+//
+//     [[nodiscard]] auto operator-(const ChunkPosition& other) const noexcept -> ChunkPosition
+//     {
+//         return ChunkPosition{.x = this->x - other.x, .y = this->y - other.y, .z = this->z - other.z};
+//     }
+//
+//     [[nodiscard]] auto operator==(const ChunkPosition& other) const noexcept -> bool
+//     {
+//         return this->x == other.x && this->y == other.y && this->z == other.z;
+//     }
+//
+//     [[nodiscard]] auto operator!=(const ChunkPosition& other) const noexcept -> bool
+//     {
+//         return !(*this == other);
+//     }
+// };
+
+class WorldPosition
 {
-    int32_t x, y, z;
+  public:
+    [[nodiscard]] static auto from(int x, int y, int z) noexcept -> WorldPosition;
+    [[nodiscard]] static auto from_vec(glm::vec3 pos) noexcept -> WorldPosition;
+    [[nodiscard]] static auto from_index(std::uint16_t index) noexcept -> WorldPosition;
 
-    [[nodiscard]] auto operator==(const WorldCoord& other) const noexcept -> bool
+    [[nodiscard]] auto x() const noexcept -> std::int64_t
     {
-        return this->x == other.x && this->y == other.y && this->z == other.z;
+        return x_;
+    }
+    [[nodiscard]] auto y() const noexcept -> std::int64_t
+    {
+        return y_;
+    }
+    [[nodiscard]] auto z() const noexcept -> std::int64_t
+    {
+        return z_;
     }
 
-    [[nodiscard]] auto operator!=(const WorldCoord& other) const noexcept -> bool
-    {
-        return !(*this == other);
-    }
+    [[nodiscard]] auto operator==(const WorldPosition&) const noexcept -> bool = default;
 
-    [[nodiscard]] auto operator+(const WorldCoord& other) const noexcept -> WorldCoord
-    {
-        return WorldCoord { .x = this->x + other.x, .y = this->y + other.y, .z = this->z + other.z };
-    }
-
-    [[nodiscard]] auto operator-(const WorldCoord& other) const noexcept -> WorldCoord
-    {
-        return WorldCoord { .x = this->x - other.x, .y = this->y - other.y, .z = this->z - other.z };
-    }
-
-    [[nodiscard]] auto from_vec3(const glm::vec3& vec) noexcept -> WorldCoord
-    {
-        return WorldCoord { .x = static_cast<int32_t>(std::floor(vec.x)),
-                            .y = static_cast<int32_t>(std::floor(vec.y)),
-                            .z = static_cast<int32_t>(std::floor(vec.z)) };
-    }
+  private:
+    std::int64_t x_, y_, z_;
 };
+
+// struct WorldPosition {
+//     int32_t x, y, z;
+//
+//     [[nodiscard]] auto operator==(const WorldPosition& other) const noexcept -> bool
+//     {
+//         return this->x == other.x && this->y == other.y && this->z == other.z;
+//     }
+//
+//     [[nodiscard]] auto operator!=(const WorldPosition& other) const noexcept -> bool
+//     {
+//         return !(*this == other);
+//     }
+//
+//     [[nodiscard]] auto operator+(const WorldPosition& other) const noexcept -> WorldPosition
+//     {
+//         return WorldPosition{.x = this->x + other.x, .y = this->y + other.y, .z = this->z + other.z};
+//     }
+//
+//     [[nodiscard]] auto operator-(const WorldPosition& other) const noexcept -> WorldPosition
+//     {
+//         return WorldPosition{.x = this->x - other.x, .y = this->y - other.y, .z = this->z - other.z};
+//     }
+//
+//     [[nodiscard]] auto from_vec3(const glm::vec3& vec) noexcept -> WorldPosition
+//     {
+//         return WorldPosition{.x = static_cast<int32_t>(std::floor(vec.x)),
+//                              .y = static_cast<int32_t>(std::floor(vec.y)),
+//                              .z = static_cast<int32_t>(std::floor(vec.z))};
+//     }
+// };
 
 namespace Coords
 {
-
 [[nodiscard]] inline auto floor_div(int32_t first, int32_t second) noexcept -> int32_t
 {
     return (first / second) - (first % second != 0 && (first ^ second) < 0);
@@ -125,28 +160,33 @@ namespace Coords
     return first - (floor_div(first, second) * second);
 }
 
-[[nodiscard]] inline auto world_to_chunk(const WorldCoord& position) noexcept -> ChunkCoord
+[[nodiscard]] inline auto world_to_chunk(const WorldPosition& position) noexcept -> ChunkPosition
 {
-    return ChunkCoord { .x = floor_div(position.x, CHUNK_SIZE_X),
-                        .y = floor_div(position.y, CHUNK_SIZE_Y),
-                        .z = floor_div(position.z, CHUNK_SIZE_Z) };
+    return ChunkPosition{.x = floor_div(position.x, constants::CHUNK_SIZE_X),
+                         .y = floor_div(position.y, constants::CHUNK_SIZE_Y),
+                         .z = floor_div(position.z, constants::CHUNK_SIZE_Z)};
 }
 
-[[nodiscard]] inline auto world_to_local(const WorldCoord& position) noexcept -> LocalCoord
+[[nodiscard]] inline auto world_to_local(const WorldPosition& position) noexcept -> ChunkLocalPosition
 {
-    return LocalCoord::from(floor_mod(position.x, CHUNK_SIZE_X), floor_mod(position.y, CHUNK_SIZE_Y), floor_mod(position.z, CHUNK_SIZE_Z));
+    return ChunkLocalPosition::from(floor_mod(position.x, constants::CHUNK_SIZE_X),
+                                    floor_mod(position.y, constants::CHUNK_SIZE_Y),
+                                    floor_mod(position.z, constants::CHUNK_SIZE_Z));
 }
 
-[[nodiscard]] inline auto to_world(const ChunkCoord& chunk_position, const LocalCoord& local_position) noexcept -> WorldCoord
+[[nodiscard]] inline auto to_world(const ChunkPosition& chunk_position,
+                                   const ChunkLocalPosition& local_position) noexcept -> WorldPosition
 {
-    return WorldCoord { .x = (chunk_position.x * CHUNK_SIZE_X) + static_cast<int32_t>(local_position.x),
-                        .y = (chunk_position.y * CHUNK_SIZE_Y) + static_cast<int32_t>(local_position.y),
-                        .z = (chunk_position.z * CHUNK_SIZE_Z) + static_cast<int32_t>(local_position.z) };
+    return WorldPosition{.x = (chunk_position.x * constants::CHUNK_SIZE_X) + static_cast<int32_t>(local_position.x),
+                         .y = (chunk_position.y * constants::CHUNK_SIZE_Y) + static_cast<int32_t>(local_position.y),
+                         .z = (chunk_position.z * constants::CHUNK_SIZE_Z) + static_cast<int32_t>(local_position.z)};
 }
 
-[[nodiscard]] inline auto chunk_origin(const ChunkCoord& position) noexcept -> WorldCoord
+[[nodiscard]] inline auto chunk_origin(const ChunkPosition& position) noexcept -> WorldPosition
 {
-    return WorldCoord { .x = position.x * CHUNK_SIZE_X, .y = position.y * CHUNK_SIZE_Y, .z = position.z * CHUNK_SIZE_Z };
+    return WorldPosition{.x = position.x * constants::CHUNK_SIZE_X,
+                         .y = position.y * constants::CHUNK_SIZE_Y,
+                         .z = position.z * constants::CHUNK_SIZE_Z};
 }
 
-} // namespace Coords
+}  // namespace Coords

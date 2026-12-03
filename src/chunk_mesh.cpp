@@ -12,7 +12,7 @@
 #include "coordinates.hpp"
 #include "world.hpp"
 
-ChunkMesh::ChunkMesh(ChunkCoord position) : position_(position)
+ChunkMesh::ChunkMesh(ChunkPosition position) : position_(position)
 {
     glGenBuffers(1, &VBO_);
     glGenBuffers(1, &EBO_);
@@ -91,7 +91,7 @@ auto ChunkMesh::packVertexData(VertexData data) const noexcept -> std::uint32_t
     return packed;
 }
 
-auto ChunkMesh::getBlock(const Chunk& chunk, const std::array<Chunk*, 26>& neighbors, WorldCoord coord) -> Block
+auto ChunkMesh::getBlock(const Chunk& chunk, const std::array<Chunk*, 26>& neighbors, WorldPosition coord) -> Block
 {
     auto chunk_coord = Coords::world_to_chunk(coord);
     if (chunk_coord == chunk.getPosition()) {
@@ -107,7 +107,7 @@ auto ChunkMesh::getBlock(const Chunk& chunk, const std::array<Chunk*, 26>& neigh
     return Block::AIR;
 }
 auto ChunkMesh::generateAOValues(const Chunk& chunk, const std::array<Chunk*, 26>& neighbors, Direction direction,
-                                 WorldCoord coord) -> std::array<std::uint8_t, 4>
+                                 WorldPosition coord) -> std::array<std::uint8_t, 4>
 {
     std::array<std::uint8_t, 4> ao_out{};
 
@@ -116,9 +116,9 @@ auto ChunkMesh::generateAOValues(const Chunk& chunk, const std::array<Chunk*, 26
 
         auto sample_offset = [&](const glm::ivec3& offset) -> Block {
             return this->getBlock(chunk, neighbors,
-                                  WorldCoord{.x = coord.x + offset.x,
-                                             .y = coord.y + offset.y,
-                                             .z = coord.z + offset.z});
+                                  WorldPosition{.x = coord.x + offset.x,
+                                                .y = coord.y + offset.y,
+                                                .z = coord.z + offset.z});
         };
 
         const Block side1 = sample_offset(samples[0]);
@@ -134,7 +134,7 @@ auto ChunkMesh::generateAOValues(const Chunk& chunk, const std::array<Chunk*, 26
     return ao_out;
 }
 
-[[nodiscard]] auto ChunkMesh::getPosition() const noexcept -> ChunkCoord
+[[nodiscard]] auto ChunkMesh::getPosition() const noexcept -> ChunkPosition
 {
     return this->position_;
 }
@@ -183,23 +183,23 @@ void ChunkMesh::generate(const Chunk& chunk, const World& world)
                     continue;
                 }
                 neighbors[index++] =
-                    world.tryGetChunk(chunk.getPosition() + ChunkCoord{.x = xpos, .y = ypos, .z = zpos});
+                    world.tryGetChunk(chunk.getPosition() + ChunkPosition{.x = xpos, .y = ypos, .z = zpos});
             }
         }
     }
 
-    const WorldCoord chunk_origin = Coords::chunk_origin(chunk.getPosition());
+    const WorldPosition chunk_origin = Coords::chunk_origin(chunk.getPosition());
 
     for (std::uint8_t xpos = 0; xpos < CHUNK_SIZE_X; xpos++) {
         for (std::uint8_t ypos = 0; ypos < CHUNK_SIZE_Y; ypos++) {
             for (std::uint8_t zpos = 0; zpos < CHUNK_SIZE_Z; zpos++) {
-                const Block current_block = chunk.getBlockAt(LocalCoord::from(xpos, ypos, zpos));
+                const Block current_block = chunk.getBlockAt(ChunkLocalPosition::from(xpos, ypos, zpos));
                 if (current_block == Block::AIR)
                     continue;
 
-                const WorldCoord coord = {.x = chunk_origin.x + xpos,
-                                          .y = chunk_origin.y + ypos,
-                                          .z = chunk_origin.z + zpos};
+                const WorldPosition coord = {.x = chunk_origin.x + xpos,
+                                             .y = chunk_origin.y + ypos,
+                                             .z = chunk_origin.z + zpos};
 
                 auto neighbor_block = [&](int delta_x, int delta_y, int delta_z) -> Block {
                     const int neighbor_x = xpos + delta_x;
@@ -207,12 +207,12 @@ void ChunkMesh::generate(const Chunk& chunk, const World& world)
                     const int neighbor_z = zpos + delta_z;
                     if (neighbor_x >= 0 && neighbor_x < CHUNK_SIZE_X && neighbor_y >= 0 && neighbor_y < CHUNK_SIZE_Y &&
                         neighbor_z >= 0 && neighbor_z < CHUNK_SIZE_Z) {
-                        return chunk.getBlockAt(LocalCoord::from(neighbor_x, neighbor_y, neighbor_z));
+                        return chunk.getBlockAt(ChunkLocalPosition::from(neighbor_x, neighbor_y, neighbor_z));
                     }
                     return this->getBlock(chunk, neighbors,
-                                          WorldCoord{.x = coord.x + delta_x,
-                                                     .y = coord.y + delta_y,
-                                                     .z = coord.z + delta_z});
+                                          WorldPosition{.x = coord.x + delta_x,
+                                                        .y = coord.y + delta_y,
+                                                        .z = coord.z + delta_z});
                 };
 
                 if (neighbor_block(1, 0, 0) == Block::AIR)

@@ -56,7 +56,7 @@ void Engine::init()
     }
 
     this->world_ = std::make_unique<World>();
-    this->world_->generateArea(ChunkCoord(0, 0, 0), 10, 3, 10);
+    this->world_->generateArea(ChunkPosition(0, 0, 0), 10, 3, 10);
 
     this->world_renderer_ = std::make_unique<WorldRenderer>(this->world_.get());
 

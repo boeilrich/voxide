@@ -14,7 +14,7 @@ void Chunk::initializeBlockArray()
     blocks_->fill(Block::AIR);
 }
 
-auto Chunk::getBlockAt(LocalCoord position) const noexcept -> Block
+auto Chunk::getBlockAt(ChunkLocalPosition position) const noexcept -> Block
 {
     if (isEmpty()) {
         return Block::AIR;
@@ -23,7 +23,7 @@ auto Chunk::getBlockAt(LocalCoord position) const noexcept -> Block
     return (*blocks_)[position.to_index()];
 }
 
-void Chunk::setBlockAt(LocalCoord position, Block block, bool supress_dirty)
+void Chunk::setBlockAt(ChunkLocalPosition position, Block block, bool supress_dirty)
 {
     if (isEmpty() && block == Block::AIR) {
         return;
@@ -56,12 +56,12 @@ void Chunk::setBlockAt(LocalCoord position, Block block, bool supress_dirty)
     }
 }
 
-auto Chunk::getPosition() const noexcept -> ChunkCoord
+auto Chunk::getPosition() const noexcept -> ChunkPosition
 {
     return position_;
 }
 
-auto Chunk::calculateHash(const ChunkCoord& position) noexcept -> uint64_t
+auto Chunk::calculateHash(const ChunkPosition& position) noexcept -> uint64_t
 {
     auto xpos = static_cast<std::uint64_t>(static_cast<std::uint32_t>(position.x));
     auto ypos = static_cast<std::uint64_t>(static_cast<std::uint32_t>(position.y));

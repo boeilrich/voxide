@@ -91,7 +91,7 @@ void WorldRenderer::render()
     program_->setUniform("projection", camera->getProjectionMatrix());
 
     for (auto& entry : meshes_) {
-        ChunkCoord position = entry.second->getPosition();
+        ChunkPosition position = entry.second->getPosition();
         auto model = glm::mat4(1.0F);
 
         model = glm::translate(model, {position.x * static_cast<int>(CHUNK_SIZE_X),

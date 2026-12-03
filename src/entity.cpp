@@ -2,7 +2,7 @@
 
 auto Entity::getID() const noexcept -> std::uint64_t
 {
-    return entity_id;
+    return entity_id_;
 }
 
 auto Entity::getPosition() const noexcept -> glm::vec3
